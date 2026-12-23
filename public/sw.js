@@ -87,17 +87,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // ── POST detail pages — cache-first, fallback to offline page ──
+  // ── POST detail pages — network-first, then saved copy, then offline page ──
   if (request.method === 'GET' && url.pathname.startsWith('/post/')) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
-        const cached = await cache.match(request);
-        if (cached) return cached;
         try {
           const response = await fetch(request);
           if (response.ok) cache.put(request, response.clone());
           return response;
         } catch {
+          const cached = await cache.match(request);
+          if (cached) return cached;
           return new Response(
             `<html><body style="font-family:sans-serif;padding:2rem;text-align:center;color:#555">
               <h2>You're offline</h2>
