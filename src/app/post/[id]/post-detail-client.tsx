@@ -74,8 +74,8 @@ export function PostDetailClient({ post, isModerator = false }: PostDetailClient
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ postId: post.id, responderId }),
-    });
-    if (res.ok) {
+    }).catch(() => null);
+    if (res?.ok) {
       const { threadId } = await res.json();
       router.push(`/messages/${threadId}`);
     }

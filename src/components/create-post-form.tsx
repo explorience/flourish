@@ -23,6 +23,7 @@ export function CreatePostForm({ onClose }: CreatePostFormProps) {
   const [crossStreet, setCrossStreet] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState('');
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [imageUploading, setImageUploading] = useState(false);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
@@ -30,6 +31,7 @@ export function CreatePostForm({ onClose }: CreatePostFormProps) {
   const handleSubmit = async () => {
     if (!type || !title.trim() || !contactName.trim()) return;
     setSubmitting(true);
+    setError('');
 
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
@@ -53,9 +55,9 @@ export function CreatePostForm({ onClose }: CreatePostFormProps) {
         location_crossstreet: crossStreet.trim() || null,
         image_urls: imageUrls,
       }),
-    });
+    }).catch(() => null);
 
-    if (res.ok) {
+    if (res?.ok) {
       setSubmitted(true);
       // Confetti burst — earthy greens and oranges to match the palette
       confetti({
@@ -66,6 +68,8 @@ export function CreatePostForm({ onClose }: CreatePostFormProps) {
         disableForReducedMotion: true,
       });
       setTimeout(onClose, 2500);
+    } else {
+      setError('Something went wrong. Please try again.');
     }
     setSubmitting(false);
   };
@@ -270,6 +274,8 @@ export function CreatePostForm({ onClose }: CreatePostFormProps) {
                       {crossStreet && <span> · {crossStreet}</span>}
                     </p>
                   </div>
+
+                  {error && <p role="alert" className="text-sm color-need">{error}</p>}
 
                   <button onClick={handleSubmit} disabled={submitting || !contactName.trim()}
                     className="w-full py-4 text-sm font-bold uppercase tracking-wider disabled:opacity-40 transition-all font-display color-card"

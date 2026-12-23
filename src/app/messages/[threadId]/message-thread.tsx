@@ -32,6 +32,7 @@ export function MessageThread({ threadId, currentUserId, initialMessages, otherN
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [content, setContent] = useState('');
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -69,16 +70,18 @@ export function MessageThread({ threadId, currentUserId, initialMessages, otherN
     const trimmed = content.trim();
     if (!trimmed || sending) return;
     setSending(true);
+    setError('');
     setContent('');
 
     const res = await fetch('/api/messages', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ threadId, content: trimmed }),
-    });
+    }).catch(() => null);
 
-    if (!res.ok) {
+    if (!res?.ok) {
       setContent(trimmed); // restore on failure
+      setError('Could not send your message. Please try again.');
     }
     setSending(false);
     textareaRef.current?.focus();
@@ -177,6 +180,7 @@ export function MessageThread({ threadId, currentUserId, initialMessages, otherN
         className="sticky bottom-0 px-4 py-3 border-t"
         style={{ background: 'var(--bg)', borderColor: 'var(--border)' }}
       >
+        {error && <p role="alert" className="max-w-2xl mx-auto mb-2 text-sm color-need">{error}</p>}
         <div className="max-w-2xl mx-auto flex items-end gap-3">
           <textarea
             ref={textareaRef}
